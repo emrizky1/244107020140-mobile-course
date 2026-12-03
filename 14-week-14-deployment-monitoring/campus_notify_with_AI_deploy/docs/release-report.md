@@ -8,7 +8,7 @@
 |---|---|
 | App version / build | `1.0.0+2` |
 | Android application ID | `com.example.campus_notify` |
-| Source commit | `7ed98a81a4d2b2179d6dd44b5285cc072140b052` (`feat: prepare Week 14 beta release candidate`) |
+| Source commit | `071d550b0a91d95e26eb9e1b87caabf03b4df3a3` (candidate plus gated telemetry validation path and device evidence) |
 | Artifact | Android App Bundle (`build/app/outputs/bundle/release/app-release.aab`) |
 | Signing | Current Gradle release configuration uses the debug signing key; this is for a local classroom demonstration only and is not suitable for Play distribution |
 | Distribution track | Not uploaded. No Play Console/Firebase distribution session was available, and no Android device/emulator is connected |
@@ -30,21 +30,24 @@
 | `dart format --output=none --set-exit-if-changed lib test` | Passed | 46 files checked; no formatting changes required |
 | `flutter analyze --fatal-infos` | Passed | No issues found |
 | `flutter test` | Passed | All 33 tests passed |
-| `flutter build appbundle --release` | Passed | `build/app/outputs/bundle/release/app-release.aab`, 55.7 MB; SHA-256 `5162ceb7b4b4f9581d9f0b7bd1f0ac0d0e4fb70ca3f6ab67651439cb6016fd1d` |
+| `flutter build appbundle --release` | Passed | `build/app/outputs/bundle/release/app-release.aab`, 55.7 MB; SHA-256 `b2ff34b0033d29abfb6d377fde13a0b5595f1438d95c8f7332f4a5b490b04c35` |
 
 ## Distribution and test evidence
 
 - Track / service: Not uploaded; no Play Console or App Distribution release is represented as complete.
-- Testers / device / OS: No Android device/emulator is connected (`flutter devices` found only macOS); no tester installation was performed.
+- Testers / device / OS: Installed and opened the release-mode telemetry test APK on device model `24095PCADG`, Android 16. This is a single-device validation, not an invited beta cohort.
+- Device screenshot: [`screenshots/android-test-install.png`](../screenshots/android-test-install.png) shows the installed app at its empty login screen; no credentials or personal data were entered.
 - Validation steps for a tester: install build `1.0.0+2`; sign in with a test account; verify Home, announcement navigation, notes, and chat; confirm no secrets or real personal data are used; capture sanitized results.
-- Firebase dashboard screenshot: Pending. Firebase dashboard access and an Android test installation were unavailable, so receipt of `beta_app_started` and any Crashlytics test report is unverified. After installation, verify the event in Analytics DebugView/Events and send a controlled test error to Crashlytics. Do not trigger a fatal crash on a production device.
+- Local Analytics evidence: Firebase Analytics Debug logging showed `beta_app_started` recorded by the app and queued for upload. This is local device evidence only; the upload attempt was refused by the network, so it is not proof of dashboard receipt.
+- Crashlytics evidence: SDK initialized and the gated synthetic non-fatal report was emitted by the release-mode test APK. The SDK could not retrieve settings from `firebase-settings.crashlytics.com` (the device resolved it to `0.0.0.0` and the connection was refused), so server receipt remains unverified.
+- Firebase dashboard screenshot: Pending. The correct Google account has access to the Firebase project, but Google Analytics is not enabled yet. Firebase now presents a setup form that creates a Google Analytics account/property, asks for acceptance of Google Analytics terms, and shows optional data-sharing defaults. The form has not been submitted.
 
 ## Finding, impact, and decision
 
-- Finding: Local code/configuration is prepared for telemetry, but remote receipt is unverified because no test installation or Firebase dashboard session was available.
-- Impact: Crash reporting and feature-usage evidence cannot yet guide a rollout decision.
+- Finding: `beta_app_started` is logged locally and the test Crashlytics SDK starts, but Firebase endpoint requests are refused on this Wi-Fi network; the Analytics service is also awaiting project setup.
+- Impact: Remote crash and feature-usage signals cannot yet guide a rollout decision.
 - Decision: **Hold distribution expansion** until an invited tester installs the candidate, the non-sensitive event appears in Analytics, Crashlytics receives a controlled test report, and core flows pass.
-- Next steps: use an authorized private testing track; invite a small tester group; collect device/OS, reproduction steps, expected/actual results, and sanitized evidence; resolve any key-flow issue before expanding.
+- Next steps: finish the Analytics setup form, use a network that can reach Firebase endpoints, confirm the event and synthetic non-fatal report in dashboards, configure a release signing key, then distribute privately and invite testers. Collect device/OS, reproduction steps, expected/actual results, and sanitized evidence before expanding.
 
 ## AI and log handling
 

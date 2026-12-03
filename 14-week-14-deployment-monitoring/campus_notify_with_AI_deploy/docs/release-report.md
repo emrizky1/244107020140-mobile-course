@@ -1,6 +1,6 @@
 # Week 14 Beta Release Report
 
-> Status: **candidate built; Firebase App Distribution release `1.0.0 (2)` was distributed to one tester, who reports accepting the invitation and opening the app; remote telemetry receipt remains pending**. Console counters had not refreshed when last checked.
+> Status: **candidate built and distributed to one Firebase App Distribution tester; the tester reports accepting the invitation and opening the app. A debug validation run confirmed `beta_app_started` in Analytics DebugView and a synthetic non-fatal report in Crashlytics.**
 
 ## Candidate identity
 
@@ -35,21 +35,21 @@
 ## Distribution and test evidence
 
 - Track / service: Firebase App Distribution, release `1.0.0 (2)`, distributed successfully to one tester. The tester reports accepting the invitation and opening the app from the distribution flow. At the last console check, counters still showed invited 1, accepted 0, downloaded 0; these server-side counters are pending refresh and are not claimed as verified.
-- Testers / device / OS: The user reports opening the distributed app and completing app checks on their Android phone with no issues observed. Device model and OS for this App Distribution test were not recorded. Separately, a release-mode telemetry test APK was installed and opened on device model `24095PCADG`, Android 16. This is one-device validation only.
+- Testers / device / OS: The user reports opening the distributed app and completing app checks on their Android phone with no issues observed. Device model and OS for this App Distribution test were not recorded. Separately, a debug telemetry validation APK was run on device model `24095PCADG`, Android 16; the original release APK was restored afterward and the temporary Analytics debug property was cleared.
 - Device screenshot: [`screenshots/android-test-install.png`](../screenshots/android-test-install.png) shows the installed app at its empty login screen; no credentials or personal data were entered.
 - Validation steps for a tester: install build `1.0.0+2`; sign in with a test account; verify Home, announcement navigation, notes, and chat; confirm no secrets or real personal data are used; capture sanitized results.
-- Local Analytics evidence: Firebase Analytics Debug logging showed `beta_app_started` recorded by the app and queued for upload. This is local device evidence only; the upload attempt was refused by the network, so it is not proof of dashboard receipt.
-- Crashlytics evidence: SDK initialized and the gated synthetic non-fatal report was emitted by the release-mode test APK. The SDK could not retrieve settings from `firebase-settings.crashlytics.com` (the device resolved it to `0.0.0.0` and the connection was refused), so server receipt remains unverified.
-- Firebase dashboard status: Google Analytics has been enabled for the project. DebugView showed **0 debug devices and 0 events** when checked. Although the app logs `beta_app_started` locally, its upload was refused by the network, so dashboard receipt is not verified.
-- Crashlytics dashboard status: the project page still displays **Add SDK** and no crash issues; the SDK initialized locally but could not reach the Crashlytics settings endpoint. Remote receipt is not verified.
-- Dashboard screenshot: Pending. A screenshot of the app on the test device is saved at `screenshots/android-test-install.png`; no dashboard screenshot can truthfully show telemetry receipt yet.
+- Local Analytics evidence: With the device's DNS changed to a configuration that resolves Firebase endpoints, the debug validation app logged and uploaded `beta_app_started`.
+- Crashlytics evidence: The gated synthetic non-fatal report was emitted by the debug validation APK. Device logs show successful HTTP 200 responses from the Crashlytics report transport.
+- Firebase dashboard status: Google Analytics is enabled. DebugView displayed `beta_app_started`, `screen_view`, and `user_engagement` (3 events total) from the validation device.
+- Crashlytics dashboard status: The non-fatals view displayed the controlled validation issue, **5 events / 1 user**. The overview showed **100% crash-free users and sessions** for the selected 7-day range; this small test sample is not a reliability estimate.
+- Dashboard screenshot: Not saved as a repository file. The live Firebase DebugView and Crashlytics views were verified. The app screenshot at `screenshots/android-test-install.png` remains available as device evidence.
 
 ## Finding, impact, and decision
 
-- Finding: The tester reports opening and exercising the distributed app without issues. App Distribution’s acceptance/download counters had not refreshed at the last check. `beta_app_started` is logged locally, but DebugView has no events; Crashlytics starts on-device but cannot reach its settings endpoint. Firebase requests are refused on the test phone’s current network.
+- Finding: The tester reports opening and exercising the distributed app without issues. The first telemetry attempt was blocked by Private DNS resolving Firebase's Crashlytics endpoint to `0.0.0.0`. After the user changed the DNS setting, the endpoint resolved, Analytics events appeared in DebugView, and Crashlytics showed the synthetic non-fatal report.
 - Impact: Remote crash and feature-usage signals cannot yet guide a rollout decision.
-- Decision: **Hold distribution expansion** until the non-sensitive event appears in Analytics and Crashlytics receives a controlled test report. The tester-reported app checks had no observed issues.
-- Next steps: confirm App Distribution counters refresh, use a network that can reach Firebase endpoints, verify the event and synthetic non-fatal report in dashboards, and configure a release signing key before any Play release. Collect device/OS, reproduction steps, expected/actual results, and sanitized evidence before expanding.
+- Decision: **Continue the limited internal beta; do not expand beyond the invited tester yet.** App checks were reported clean, and both telemetry systems received their test signals. Keep telemetry on a network/DNS configuration that permits Firebase endpoints.
+- Next steps: capture a sanitized screenshot of DebugView and the Crashlytics non-fatal issue for the assignment evidence; record device/OS and specific core-flow results; configure a proper release signing key before any Play release. Recheck App Distribution acceptance/download counters after they refresh.
 
 ## AI and log handling
 

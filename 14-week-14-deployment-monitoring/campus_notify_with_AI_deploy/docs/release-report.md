@@ -8,10 +8,10 @@
 |---|---|
 | App version / build | `1.0.0+2` |
 | Android application ID | `com.example.campus_notify` |
-| Source commit | To be recorded after candidate commit in the parent course repository |
+| Source commit | `7ed98a81a4d2b2179d6dd44b5285cc072140b052` (`feat: prepare Week 14 beta release candidate`) |
 | Artifact | Android App Bundle (`build/app/outputs/bundle/release/app-release.aab`) |
-| Signing | Current Gradle release configuration uses the debug signing key; this is for a private classroom demonstration only and is not suitable for Play distribution |
-| Distribution track | Not uploaded. Play Console / Firebase App Distribution access and a tester device were not available in this workspace |
+| Signing | Current Gradle release configuration uses the debug signing key; this is for a local classroom demonstration only and is not suitable for Play distribution |
+| Distribution track | Not uploaded. No Play Console/Firebase distribution session was available, and no Android device/emulator is connected |
 
 ## Changes in this candidate
 
@@ -35,9 +35,9 @@
 ## Distribution and test evidence
 
 - Track / service: Not uploaded; no Play Console or App Distribution release is represented as complete.
-- Testers / device / OS: No tester installation was available to perform in this environment.
+- Testers / device / OS: No Android device/emulator is connected (`flutter devices` found only macOS); no tester installation was performed.
 - Validation steps for a tester: install build `1.0.0+2`; sign in with a test account; verify Home, announcement navigation, notes, and chat; confirm no secrets or real personal data are used; capture sanitized results.
-- Firebase dashboard screenshot: Pending. After installing and opening the test build, verify `beta_app_started` in Analytics DebugView/Events and a controlled test error in Crashlytics. Do not trigger a fatal crash on a production device.
+- Firebase dashboard screenshot: Pending. Firebase dashboard access and an Android test installation were unavailable, so receipt of `beta_app_started` and any Crashlytics test report is unverified. After installation, verify the event in Analytics DebugView/Events and send a controlled test error to Crashlytics. Do not trigger a fatal crash on a production device.
 
 ## Finding, impact, and decision
 

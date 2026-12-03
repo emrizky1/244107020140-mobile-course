@@ -1,6 +1,6 @@
 # Week 14 Beta Release Report
 
-> Status: **candidate built and installed on one device; Firebase Analytics is enabled; distribution and remote telemetry receipt remain pending**. No release is represented as uploaded without evidence.
+> Status: **candidate built; Firebase App Distribution release `1.0.0 (2)` was distributed to one tester, who reports accepting the invitation and opening the app; remote telemetry receipt remains pending**. Console counters had not refreshed when last checked.
 
 ## Candidate identity
 
@@ -11,7 +11,7 @@
 | Source commit | `071d550b0a91d95e26eb9e1b87caabf03b4df3a3` (candidate plus gated telemetry validation path and device evidence) |
 | Artifact | Android App Bundle (`build/app/outputs/bundle/release/app-release.aab`) |
 | Signing | Current Gradle release configuration uses the debug signing key; this is for a local classroom demonstration only and is not suitable for Play distribution |
-| Distribution track | Not uploaded. Firebase App Distribution onboarding warns that the signed-in Google account email becomes the contact email visible to testers; onboarding was left incomplete pending approval to share that address. Play distribution is also blocked by debug signing |
+| Distribution track | Firebase App Distribution release `1.0.0 (2)`; console reported successful distribution to one invited tester. Play distribution is not configured, and the debug signing key is unsuitable for Play |
 
 ## Changes in this candidate
 
@@ -34,22 +34,22 @@
 
 ## Distribution and test evidence
 
-- Track / service: Not uploaded; no Play Console or App Distribution release is represented as complete.
-- Testers / device / OS: Installed and opened the release-mode telemetry test APK on device model `24095PCADG`, Android 16. This is a single-device validation, not an invited beta cohort.
+- Track / service: Firebase App Distribution, release `1.0.0 (2)`, distributed successfully to one tester. The tester reports accepting the invitation and opening the app from the distribution flow. At the last console check, counters still showed invited 1, accepted 0, downloaded 0; these server-side counters are pending refresh and are not claimed as verified.
+- Testers / device / OS: The user reports opening the distributed app on their Android phone. Separately, a release-mode telemetry test APK was installed and opened on device model `24095PCADG`, Android 16. This is one-device validation only.
 - Device screenshot: [`screenshots/android-test-install.png`](../screenshots/android-test-install.png) shows the installed app at its empty login screen; no credentials or personal data were entered.
 - Validation steps for a tester: install build `1.0.0+2`; sign in with a test account; verify Home, announcement navigation, notes, and chat; confirm no secrets or real personal data are used; capture sanitized results.
 - Local Analytics evidence: Firebase Analytics Debug logging showed `beta_app_started` recorded by the app and queued for upload. This is local device evidence only; the upload attempt was refused by the network, so it is not proof of dashboard receipt.
 - Crashlytics evidence: SDK initialized and the gated synthetic non-fatal report was emitted by the release-mode test APK. The SDK could not retrieve settings from `firebase-settings.crashlytics.com` (the device resolved it to `0.0.0.0` and the connection was refused), so server receipt remains unverified.
 - Firebase dashboard status: Google Analytics has been enabled for the project. DebugView showed **0 debug devices and 0 events** when checked. Although the app logs `beta_app_started` locally, its upload was refused by the network, so dashboard receipt is not verified.
 - Crashlytics dashboard status: the project page still displays **Add SDK** and no crash issues; the SDK initialized locally but could not reach the Crashlytics settings endpoint. Remote receipt is not verified.
-- Dashboard screenshot: Pending. A screenshot of the app on the test device is saved at `screenshots/android-test-install.png`; no dashboard screenshot can truthfully show receipt yet.
+- Dashboard screenshot: Pending. A screenshot of the app on the test device is saved at `screenshots/android-test-install.png`; no dashboard screenshot can truthfully show telemetry receipt yet.
 
 ## Finding, impact, and decision
 
-- Finding: `beta_app_started` is logged locally, but DebugView has no events; Crashlytics starts on-device but cannot reach its settings endpoint. Firebase requests are refused on the test phone’s current network.
+- Finding: The tester reports opening the distributed app, but App Distribution’s acceptance/download counters had not refreshed at the last check. `beta_app_started` is logged locally, but DebugView has no events; Crashlytics starts on-device but cannot reach its settings endpoint. Firebase requests are refused on the test phone’s current network.
 - Impact: Remote crash and feature-usage signals cannot yet guide a rollout decision.
-- Decision: **Hold distribution expansion** until an invited tester installs the candidate, the non-sensitive event appears in Analytics, Crashlytics receives a controlled test report, and core flows pass.
-- Next steps: use a network that can reach Firebase endpoints, confirm the event and synthetic non-fatal report in dashboards, configure a release signing key, then distribute privately and invite testers. For Firebase App Distribution, first approve which tester-visible contact email to use. Collect device/OS, reproduction steps, expected/actual results, and sanitized evidence before expanding.
+- Decision: **Hold distribution expansion** until the tester completes core-flow checks, the non-sensitive event appears in Analytics, and Crashlytics receives a controlled test report.
+- Next steps: confirm App Distribution counters refresh, use a network that can reach Firebase endpoints, verify the event and synthetic non-fatal report in dashboards, and configure a release signing key before any Play release. Collect device/OS, reproduction steps, expected/actual results, and sanitized evidence before expanding.
 
 ## AI and log handling
 

@@ -35,7 +35,7 @@
 ## Distribution and test evidence
 
 - Track / service: Firebase App Distribution, release `1.0.0 (2)`, distributed successfully to one tester. The tester reports accepting the invitation and opening the app from the distribution flow. At the last console check, counters still showed invited 1, accepted 0, downloaded 0; these server-side counters are pending refresh and are not claimed as verified.
-- Testers / device / OS: The user reports opening the distributed app on their Android phone. Separately, a release-mode telemetry test APK was installed and opened on device model `24095PCADG`, Android 16. This is one-device validation only.
+- Testers / device / OS: The user reports opening the distributed app and completing app checks on their Android phone with no issues observed. Device model and OS for this App Distribution test were not recorded. Separately, a release-mode telemetry test APK was installed and opened on device model `24095PCADG`, Android 16. This is one-device validation only.
 - Device screenshot: [`screenshots/android-test-install.png`](../screenshots/android-test-install.png) shows the installed app at its empty login screen; no credentials or personal data were entered.
 - Validation steps for a tester: install build `1.0.0+2`; sign in with a test account; verify Home, announcement navigation, notes, and chat; confirm no secrets or real personal data are used; capture sanitized results.
 - Local Analytics evidence: Firebase Analytics Debug logging showed `beta_app_started` recorded by the app and queued for upload. This is local device evidence only; the upload attempt was refused by the network, so it is not proof of dashboard receipt.
@@ -46,9 +46,9 @@
 
 ## Finding, impact, and decision
 
-- Finding: The tester reports opening the distributed app, but App Distribution’s acceptance/download counters had not refreshed at the last check. `beta_app_started` is logged locally, but DebugView has no events; Crashlytics starts on-device but cannot reach its settings endpoint. Firebase requests are refused on the test phone’s current network.
+- Finding: The tester reports opening and exercising the distributed app without issues. App Distribution’s acceptance/download counters had not refreshed at the last check. `beta_app_started` is logged locally, but DebugView has no events; Crashlytics starts on-device but cannot reach its settings endpoint. Firebase requests are refused on the test phone’s current network.
 - Impact: Remote crash and feature-usage signals cannot yet guide a rollout decision.
-- Decision: **Hold distribution expansion** until the tester completes core-flow checks, the non-sensitive event appears in Analytics, and Crashlytics receives a controlled test report.
+- Decision: **Hold distribution expansion** until the non-sensitive event appears in Analytics and Crashlytics receives a controlled test report. The tester-reported app checks had no observed issues.
 - Next steps: confirm App Distribution counters refresh, use a network that can reach Firebase endpoints, verify the event and synthetic non-fatal report in dashboards, and configure a release signing key before any Play release. Collect device/OS, reproduction steps, expected/actual results, and sanitized evidence before expanding.
 
 ## AI and log handling

@@ -22,6 +22,11 @@ import 'features/chat/presentation/providers/chat_provider.dart';
 import 'features/notifications/data/services/push_service.dart';
 import 'routing/routes.dart';
 
+const _sendTelemetryValidationError = bool.fromEnvironment(
+  'TELEMETRY_VALIDATION',
+  defaultValue: false,
+);
+
 final routerProvider = Provider<GoRouter>((ref) {
   // Memicu redirect ulang saat status login berubah.
   final refresh = ValueNotifier<int>(0);
@@ -96,6 +101,14 @@ class _MyAppState extends ConsumerState<MyApp> {
     // Setelah frame pertama, router sudah siap dipakai untuk navigasi.
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await FirebaseAnalytics.instance.logEvent(name: 'beta_app_started');
+      if (_sendTelemetryValidationError) {
+        await FirebaseCrashlytics.instance.recordError(
+          Exception('Controlled Week 14 telemetry validation'),
+          StackTrace.current,
+          reason: 'Synthetic non-fatal test error; contains no user data',
+          fatal: false,
+        );
+      }
       final router = ref.read(routerProvider);
       final apiClient = ref.read(apiClientProvider);
       await initFcmToken(
